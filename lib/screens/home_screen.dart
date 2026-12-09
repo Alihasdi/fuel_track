@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/refill.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/bottom_nav.dart';
@@ -55,6 +56,34 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedData();
+  }
+
+  /// Reads refills and settings from local storage when the app starts.
+  /// On the very first launch nothing is saved yet, so the sample data stays.
+  Future<void> _loadSavedData() async {
+    final savedRefills = await StorageService.loadRefills();
+    final savedSettings = await StorageService.loadSettings();
+    if (!mounted) return;
+    setState(() {
+      if (savedRefills != null) {
+        _refills
+          ..clear()
+          ..addAll(savedRefills)
+          ..sort((a, b) => b.date.compareTo(a.date));
+      }
+      if (savedSettings != null) _settings = savedSettings;
+      _loading = false;
+    });
+  }
+
+  Future<void> _saveRefills() => StorageService.saveRefills(_refills);
+
   static DateTime _daysAgo(int days) {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day - days);
@@ -91,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _refills.insert(0, newRefill);
         _refills.sort((a, b) => b.date.compareTo(a.date));
       });
+      await _saveRefills();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -110,6 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
           refills: _refills,
           unit: _settings.unitShort,
           onChanged: () {
+            _saveRefills();
             if (mounted) setState(() {});
           },
         ),
@@ -124,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     if (updated != null) {
       setState(() => _settings = updated);
+      await StorageService.saveSettings(updated);
     }
   }
 
@@ -131,10 +163,8 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => PredictionScreen(
-          refills: _refills,
-          settings: _settings,
-        ),
+        builder: (_) =>
+            PredictionScreen(refills: _refills, settings: _settings),
       ),
     );
   }
@@ -178,6 +208,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     final daysLeft = _daysLeft;
 
     // Warn the user when the tank is close to empty.

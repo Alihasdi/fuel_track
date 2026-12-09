@@ -8,7 +8,11 @@ class StatisticsScreen extends StatelessWidget {
   final List<Refill> refills;
   final String unit;
 
-  const StatisticsScreen({super.key, required this.refills, required this.unit});
+  const StatisticsScreen({
+    super.key,
+    required this.refills,
+    required this.unit,
+  });
 
   @override
   Widget build(BuildContext context) {

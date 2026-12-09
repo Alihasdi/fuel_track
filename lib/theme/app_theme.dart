@@ -29,10 +29,9 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
     );
 
-    final textTheme = GoogleFonts.josefinSansTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.text,
-      displayColor: AppColors.text,
-    );
+    final textTheme = GoogleFonts.josefinSansTextTheme(
+      base.textTheme,
+    ).apply(bodyColor: AppColors.text, displayColor: AppColors.text);
 
     return base.copyWith(
       textTheme: textTheme,

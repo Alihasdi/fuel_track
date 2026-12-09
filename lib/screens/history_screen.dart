@@ -28,9 +28,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _addRefill() async {
     final created = await Navigator.push<Refill>(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddRefillScreen(unit: widget.unit),
-      ),
+      MaterialPageRoute(builder: (_) => AddRefillScreen(unit: widget.unit)),
     );
     if (created == null || !mounted) return;
     setState(() {
@@ -38,9 +36,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
       widget.refills.sort((a, b) => b.date.compareTo(a.date));
     });
     widget.onChanged?.call();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Refill added successfully')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Refill added successfully')));
   }
 
   Future<void> _editRefill(int index) async {
@@ -132,8 +130,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.calendar_today_outlined,
-                                  size: 30),
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 30,
+                              ),
                               const SizedBox(width: 18),
                               Expanded(
                                 child: Column(

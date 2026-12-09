@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fuel_track/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   Future<void> openHome(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.6;
@@ -61,5 +64,25 @@ void main() {
     await tester.tap(find.text('View Prediction'));
     await tester.pumpAndSettle();
     expect(find.text('Next refills'), findsOneWidget);
+  });
+
+  testWidgets('Saved refill is still there after restarting the app', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tester.tap(find.text('+ Add refill'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '2.5');
+    await tester.enterText(find.byType(TextField).at(1), '25000');
+    await tester.tap(find.text('Save refill'));
+    await tester.pumpAndSettle();
+
+    // "Restart": throw the widget tree away and build Home again.
+    await tester.pumpWidget(const SizedBox());
+    await openHome(tester);
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('2.5 L'), findsOneWidget);
   });
 }

@@ -190,8 +190,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     applicationName: 'Fuel Track',
                     applicationVersion: '0.1.0',
                     children: const [
-                      Text('Track your fuel refills and know when '
-                          'to fill up again.'),
+                      Text(
+                        'Track your fuel refills and know when '
+                        'to fill up again.',
+                      ),
                     ],
                   ),
                 ),

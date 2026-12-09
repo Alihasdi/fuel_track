@@ -60,10 +60,12 @@ class PredictionScreen extends StatelessWidget {
 
     String tip;
     if (gap < settings.refillPeriodDays) {
-      tip = 'You refill more often than your usual '
+      tip =
+          'You refill more often than your usual '
           '${settings.refillPeriodDays}-day period.';
     } else if (gap > settings.refillPeriodDays) {
-      tip = 'You refill less often than your usual '
+      tip =
+          'You refill less often than your usual '
           '${settings.refillPeriodDays}-day period.';
     } else {
       tip = 'Your refills match your usual period. Nice!';
